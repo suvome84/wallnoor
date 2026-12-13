@@ -1,0 +1,32 @@
+{
+ "rewrites": [
+  {
+   "source": "/img/:slug.jpg",
+   "destination": "/api/img?slug=:slug"
+  },
+  {
+   "source": "/thumb/:slug.jpg",
+   "destination": "/api/img?slug=:slug&thumb=1"
+  }
+ ],
+ "headers": [
+  {
+   "source": "/wallpapers/(.*)",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=31536000, immutable"
+    }
+   ]
+  },
+  {
+   "source": "/thumbs/(.*)",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=31536000, immutable"
+    }
+   ]
+  }
+ ]
+}
