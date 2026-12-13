@@ -28,6 +28,17 @@ module.exports = async (req, res) => {
       }
     } catch (e) { /* fall through to local fallback */ }
   }
+  try {
+    const origin = (req.headers['x-forwarded-proto'] || 'https') + '://' + (req.headers['x-forwarded-host'] || req.headers.host);
+    const txt = await (await fetch(origin + (thumb ? '/b64t/' : '/b64/') + slug + '.txt')).text();
+    const buf = Buffer.from(txt.trim(), 'base64');
+    if (buf.length > 1000) {
+      res.setHeader('Content-Type', 'image/jpeg');
+      res.setHeader('Cache-Control', 'public, max-age=31536000, s-maxage=31536000, immutable');
+      if (dl) res.setHeader('Content-Disposition', `attachment; filename="${slug}.jpg"`);
+      res.status(200).send(buf); return;
+    }
+  } catch (e) { /* fall through */ }
   res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=86400');
   res.redirect(302, (thumb ? '/thumbs/' : '/wallpapers/') + slug + '.jpg');
 };
